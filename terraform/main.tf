@@ -1,22 +1,27 @@
 # Optional stretch: manage the permission sets and assignments as code.
 # Run after Part 3, once Okta has pushed the AWS-S3-Analysts group.
-# Auth: aws configure sso (or any profile with Identity Center admin rights).
+# Auth: a profile in the account that runs Identity Center (the delegated admin account).
 
 terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
 
+# Identity Center lives in its primary Region, not where workloads run.
 provider "aws" {
-  region = "us-east-2"
+  region = "us-east-1"
+}
+
+variable "target_account_id" {
+  description = "Member account that gets the S3-Analyst assignment (Jason-labs)"
+  type        = string
 }
 
 data "aws_ssoadmin_instances" "this" {}
-data "aws_caller_identity" "current" {}
 
 locals {
   instance_arn      = tolist(data.aws_ssoadmin_instances.this.arns)[0]
@@ -52,5 +57,5 @@ resource "aws_ssoadmin_account_assignment" "s3_analyst" {
   principal_type     = "GROUP"
   principal_id       = data.aws_identitystore_group.s3_analysts.group_id
   target_type        = "AWS_ACCOUNT"
-  target_id          = data.aws_caller_identity.current.account_id
+  target_id          = var.target_account_id
 }
