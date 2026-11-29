@@ -3,13 +3,13 @@
 **Time:** 45 to 60 min. **Cost:** free.
 **Skills:** cloud federation (SAML), SCIM provisioning, AWS IAM policy, least privilege permission sets, offboarding, multi account setup.
 
-Uses the Okta org from Lab 1. 📸 = screenshot. Redact account IDs, portal and SAML URLs, your Okta org name and the Identity Store ID.
+Uses the Okta org from Lab 6. 📸 = screenshot. Redact account IDs, portal and SAML URLs, your Okta org name and the Identity Store ID.
 
 Written for the **new AWS sign up experience** (accounts arrive as a "project" in AWS Settings with a spend limit). If your account shows the classic console only, skip Step 2 and enable Identity Center with AWS Organizations directly.
 
 ## Before you start
 
-- [ ] **Okta org from Lab 1** (Integrator Free Plan, with Ava in it). Not your employer's Okta.
+- [ ] **Okta org from Lab 6** (Integrator Free Plan, with Ava in it). Not your employer's Okta.
 - [ ] **AWS account** on the **Paid plan** (Free plan accounts can't use AWS Organizations). Credits still apply.
 - [ ] **Authenticator app** for root MFA.
 - [ ] A personal email with plus addressing for the management account root (for example `you+aws-mgmt@gmail.com`).
