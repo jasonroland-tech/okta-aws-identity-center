@@ -45,6 +45,28 @@ Identity Center runs from a **delegated administrator account**, the pattern AWS
 
 ---
 
+## Prerequisites
+
+| Need | Details |
+| --- | --- |
+| Okta org | The org from [Lab 6](https://github.com/jasonroland-tech/okta-terraform-iac), with a test user (Ava) |
+| AWS account | On the **Paid plan**, since Free plan accounts can't use AWS Organizations. Credits still apply |
+| AWS Organization | Created by **Activate advanced features** in AWS Settings (irreversible) |
+| Authenticator app | For root MFA on the management account |
+| Email | A plus address for the management account root, such as `you+aws-mgmt@gmail.com` |
+| Software | None. Optional: AWS CLI and Terraform for the stretch goal |
+
+## Naming conventions
+
+| Item | Pattern | Example |
+| --- | --- | --- |
+| Okta groups for AWS | `AWS-<Service>-<Role>s` | `AWS-S3-Analysts` |
+| Permission sets | `<Service>-<Role>` | `S3-Analyst` |
+| Identity Center instance | Company name | `Lakeview` |
+| Accounts | By job: management, identity, workloads | `Jason-labs` holds workloads |
+
+---
+
 ## How it works
 
 ### 1. Make Okta the identity source for AWS
@@ -68,6 +90,27 @@ Okta verified the SCIM endpoint and token, with **create, update and deactivate*
 
 ### 4. Write a least privilege permission set
 `S3-Analyst` uses my own inline policy ([`docs/s3-analyst-policy.json`](docs/s3-analyst-policy.json)) that only lists buckets and reads objects, with a **1 hour session**.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadS3Only",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListAllMyBuckets",
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:GetObject"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+No `Put`, `Delete` or `Create` actions, so anything beyond reading is denied by default.
 
 <img src="screenshots/04-s3-analyst-permission-set.png" width="850" alt="S3-Analyst permission set with inline policy">
 
@@ -106,6 +149,20 @@ Removing Ava from the Okta group removed the AWS tile, and SCIM **disabled her i
 
 ---
 
+## Verification checklist
+
+- [x] Root user on the management account has MFA and a zero spend budget exists
+- [x] Identity Center runs from the delegated admin account, home Region us-east-1
+- [x] Identity source is Okta (external identity provider)
+- [x] SCIM verified with create, update and deactivate on
+- [x] `AWS-S3-Analysts` and Ava created in AWS by SCIM
+- [x] `S3-Analyst` permission set: inline read only policy, 1 hour session
+- [x] Assigned to Jason-labs only
+- [x] Create bucket denied for Ava
+- [x] Removing Ava in Okta disabled her in AWS
+
+---
+
 ## Troubleshooting and lessons learned
 
 - **The new AWS sign up needs "advanced features."** New accounts start as a project with a spend limit and no Identity Center. Activating advanced features created the Organization, a management account and the Identity Center delegated admin account. It's irreversible, so I set up root MFA and a budget first.
@@ -114,6 +171,16 @@ Removing Ava from the Okta group removed the AWS tile, and SCIM **disabled her i
 - **Use the IPv4 SCIM endpoint with Okta,** which is what the Okta integration connects over.
 
 ---
+
+## Cleanup
+
+Keep the AWS Organization for the AWS track (Labs 15 to 22); advanced features can't be turned off anyway. To remove just this lab:
+
+1. Identity Center > **AWS accounts** > Jason-labs > remove the `AWS-S3-Analysts` assignment.
+2. **Permission sets** > delete `S3-Analyst`.
+3. Okta > the AWS IAM Identity Center app > **Provisioning** > turn off provisioning, then unassign the group.
+4. Identity Center > Settings > Automatic provisioning > delete the SCIM access token.
+5. Keep the zero spend budget on.
 
 ## What I'd do in production
 
